@@ -1,0 +1,28 @@
+# Tom & Jerry RL Configuration File
+
+environment:
+  grid_size: 10              # Size of the game grid (NxN)
+  max_steps: 100            # Maximum steps per episode
+
+agent:
+  learning_rate: 0.1         # Alpha (α): Learning rate (0-1)
+  discount_factor: 0.95      # Gamma (γ): Discount factor for future rewards (0-1)
+  epsilon_start: 1.0         # Initial exploration rate
+  epsilon_end: 0.01          # Minimum exploration rate
+  epsilon_decay: 0.995       # Epsilon decay rate per episode
+
+training:
+  episodes: 1000             # Total number of training episodes
+  save_frequency: 100        # Save model every N episodes
+  log_frequency: 10          # Log progress every N episodes
+  render_frequency: 50       # Render environment every N episodes
+
+rewards:
+  catch_jerry: 100           # Reward for catching Jerry
+  step_penalty: -1           # Penalty for each step
+  wall_penalty: -5           # Penalty for hitting obstacles
+  timeout_penalty: -10       # Penalty for timeout
+
+visualization:
+  plot_frequency: 100        # Generate plots every N episodes
+  save_frames: false         # Save frames for GIF creation
