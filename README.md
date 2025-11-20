@@ -18,7 +18,7 @@ A beginner-friendly reinforcement learning project using Q-Learning algorithm to
 
 ### Step 1: Clone the Repository
 ```bash
-git clone https://github.com/ali-jhn/Tom-Jerry.git
+git clone https://github.com/pooyabrz/Tom-and-Jerry-using-RL
 cd Tom-Jerry
 
 ### Step 2: Create Virtual Environment (Recommended)
