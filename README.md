@@ -16,10 +16,14 @@ From the repository root in a Python 3.12 virtual environment, install the deep 
 
 ```sh
 python -m pip install -e ".[deep]"
-python -m pursuit play --checkpoint saved_models/ppo --sample
+python -m pursuit play
 ```
 
-Open [the local demo](http://127.0.0.1:8765). Add `--role jerry` to play against the trained evader. To evaluate the bundled models without starting the browser, run either command below.
+Open [the local demo](http://127.0.0.1:8765). **Computer player** defaults to **PPO · Tom** when PyTorch is installed. Click **Watch vs** to see the two trained PPO agents play each other. Choose **PPO · Jerry** or **Q-learning · Tom** from the same menu to switch policies. Each selection starts a fresh game on the model's board. The panel shows the training sample count and the last action chosen. **Values** and **Policy** display the active model's predictions.
+
+With only the base dependencies, the demo starts with Q-learning Tom. Install the deep extra and restart the server to enable PPO. If the menu is missing after an update, stop the old server and restart it from the repository root.
+
+To evaluate the bundled models without starting the browser, run either command below.
 
 ```sh
 python -m pursuit eval --checkpoint saved_models/ppo --sample --episodes 20 --out runs/ppo-eval
@@ -41,7 +45,7 @@ From the repository root in a Python 3.10+ virtual environment, run the scripted
 python -m pip install -e . && python -m pursuit eval --episodes 5
 ```
 
-This plays A* against six opponents and writes a replay GIF and JSON report under `runs/eval`. To play as Jerry against the same agent, run `python -m pursuit play` and open [the local demo](http://127.0.0.1:8765). Use `--role jerry` to play as Tom. The role argument always selects the computer player. The server binds to loopback, shares one game across tabs and stops with Ctrl+C.
+This plays A* against six opponents and writes a replay GIF and JSON report under `runs/eval`. To play as Jerry against the same agent, run `python -m pursuit play --bot astar` and open [the local demo](http://127.0.0.1:8765). Use `--role jerry` to play as Tom. The role argument always selects the computer player. The server binds to loopback, shares one game across tabs and stops with Ctrl+C.
 
 ## Train and inspect a policy
 
@@ -78,7 +82,7 @@ python -m pursuit eval --checkpoint runs/league --prior runs/league/step-0000100
 python -m pursuit play --checkpoint runs/league-report/policy.pt
 ```
 
-Use a prior containing the opposite role with compatible actions and observation dimensions. Neural evaluations write a TorchScript `policy.pt` and adjacent `policy.json`. Keep the pair together and load only trusted files. Python 3.12 is recommended for TorchScript. PyTorch 2.16 on Python 3.14 warns that scripting and loading are unsupported. A compatibility fallback uses the internal JIT imports on versions lacking the public entry points. The module maps a batch of padded channel-first observations to action scores. The browser and evaluator default to greedy actions. Pass `--sample` to either command to sample the focal PPO or SAC policy. This uses a separate seed stream and leaves opponents unchanged. Compare both settings because argmax can turn a stochastic policy into a stationary one.
+Use a prior containing the opposite role with compatible actions and observation dimensions. Neural evaluations write a TorchScript `policy.pt` and adjacent `policy.json`. Keep the pair together and load only trusted files. Python 3.12 is recommended for TorchScript. PyTorch 2.16 on Python 3.14 warns that scripting and loading are unsupported. A compatibility fallback uses the internal JIT imports on versions lacking the public entry points. The module maps a batch of padded channel-first observations to action scores. The bundled PPO choices in the browser sample actions. Explicit `--checkpoint` paths and the evaluator default to greedy actions. Pass `--sample` to either command to sample the focal PPO or SAC policy. This uses a separate seed stream and leaves opponents unchanged. Compare both settings because argmax can turn a stochastic policy into a stationary one.
 
 - `results.json` records the common seed range (default start 100000), player win rate, capture and completion rates, cheese fraction, timeout rate, mean length, unique tiles and visitation entropy in bits. A stall means at least eight turns with at least 75% of positions on one tile. Active wins exclude stalls and timeouts.
 - Gauntlet Elo starts each participant at 1000 with K=24 and updates both sides in listed opponent order. Ratings depend on role and schedule. Compare runs with identical settings. The reported gap compares Random win rate on the final stage's first map per worker with evaluation seeds. This small sample is a diagnostic.

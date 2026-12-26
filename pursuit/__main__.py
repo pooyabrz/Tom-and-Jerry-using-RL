@@ -24,7 +24,9 @@ def main():
         cmd.add_argument(
             "--role", choices=ROLES, default="tom", help="Role controlled by the agent"
         )
-        cmd.add_argument("--bot", choices=BOTS, default="astar")
+        cmd.add_argument(
+            "--bot", choices=BOTS, default="astar" if cmd is evaluation else None
+        )
         cmd.add_argument("--seed", type=int, default=100000)
         cmd.add_argument("--port", type=int, default=8765)
     evaluation.add_argument("--episodes", type=int, default=10)
