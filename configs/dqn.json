@@ -1,0 +1,8 @@
+{
+ "algorithm":"dqn", "seed":7, "workers":4, "async":true, "tensorboard":true,
+ "rewards":"rewards.json", "world":{"limit":60},
+ "stages":[
+   {"steps":20000,"world":{"height":5,"width":5,"density":0},"win_rate":0.85},
+   {"steps":60000,"opponent":"greedy"}
+ ]
+}

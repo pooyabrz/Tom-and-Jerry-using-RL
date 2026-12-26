@@ -1,0 +1,8 @@
+{
+ "algorithm":"ppo","workers":4,"seed":7,"rewards":"rewards.json","tensorboard":true,
+ "stages":[
+   {"steps":10000,"world":{"height":5,"width":5,"tom_period":2}},
+   {"steps":30000,"opponent":"self"},
+   {"steps":60000,"world":{"radius":2,"stack":3},"opponent":"pfsp"}
+ ]
+}

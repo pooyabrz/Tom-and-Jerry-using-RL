@@ -1,130 +1,113 @@
-# Tom & Jerry Reinforcement Learning Project 🐱🐭
+# Pursuit RL
 
-A beginner-friendly reinforcement learning project using Q-Learning algorithm to train an AI agent (Tom) to catch Jerry in a grid-based environment.
+A two-player Gymnasium grid benchmark with a turn-based browser lab. Tom (T) tries to intercept Jerry (J). Jerry can win by collecting all the cheese or surviving the clock.
 
+![Q-learning replay on a 4 by 4 grid](docs/example/replay.gif)
 
-## 🎯 Game Description
+[Example results](docs/example/results.json) · [Elo curve](docs/example/elo.png) · [Policy comparison](docs/example/comparison.png)
 
-- **Tom (Agent)**: The cat trying to catch Jerry
-- **Jerry (Target)**: Moves randomly or follows patterns
-- **Goal**: Train Tom to catch Jerry in minimum steps
-- **Environment**: Grid-based world with obstacles
+The 40,000-sample Q preset won 85 of 100 games against Random and none against minimax on seeds 100000–100099. Two CPU runs produced identical tables. The win rate varied across checkpoints. This is a small-board benchmark, and these numbers do not establish generalization to larger worlds.
 
-## 🛠️ Installation
+The 100,000-sample PPO curriculum ended on 7×7 procedural boards with a two-tile vision radius and three stacked frames. On 20 held-out seeds against Random, [greedy play](docs/example/ppo-greedy.json) won 8 games and stalled in 5. [Seeded sampling](docs/example/ppo-sampled.json) won 11 and stalled in 0. Sampled PPO won only 1 of 20 against minimax. This is one run per setting.
 
-### Prerequisites
-- Python 3.8 or higher
-- pip package manager
+## Play a pretrained model
 
-### Step 1: Clone the Repository
-```bash
-git clone https://github.com/pooyabrz/Tom-and-Jerry-using-RL
-cd Tom-Jerry
+From the repository root in a Python 3.12 virtual environment, install the deep learning dependencies and start a game against the trained PPO pursuer.
 
-### Step 2: Create Virtual Environment (Recommended)
-bash
-# On Windows
-python -m venv venv
-venv\Scripts\activate
+```sh
+python -m pip install -e ".[deep]"
+python -m pursuit play --checkpoint saved_models/ppo --sample
+```
 
-# On macOS/Linux
-python3 -m venv venv
-source venv/bin/activate
+Open [the local demo](http://127.0.0.1:8765). Add `--role jerry` to play against the trained evader. To evaluate the bundled models without starting the browser, run either command below.
 
-### Step 3: Install Dependencies
-bash
-pip install -r requirements.txt
+```sh
+python -m pursuit eval --checkpoint saved_models/ppo --sample --episodes 20 --out runs/ppo-eval
+python -m pursuit eval --checkpoint saved_models/q --episodes 100 --out runs/q-eval
+```
 
-## 📦 Project Structure
+| Directory | Included files | Training |
+| --- | --- | --- |
+| [saved_models/ppo](saved_models/ppo) | `tom` and `jerry` PyTorch weights with `config.json`, plus Tom's `policy.pt` TorchScript export and `policy.json` | 100,000 environment transitions across three stages |
+| [saved_models/q](saved_models/q) | Tom's JSON table in `tom` with `config.json` | 40,000 environment transitions |
 
+The Q table only requires the base installation (`python -m pip install -e .`). To play the TorchScript export, use `--checkpoint saved_models/ppo/policy.pt`. Keep each model with its configuration. These files support inference. Training writes logs and intermediate checkpoints to the ignored `runs/` directory.
 
-Tom-Jerry/
-│
-├── main.py                 # Main entry point with UI
-├── game_environment.py     # Game environment (OpenAI Gym style)
-├── agent.py               # Q-Learning agent implementation
-├── utils.py               # Helper functions
-├── train.py               # Training script
-├── visualize.py           # Visualization tools
-├── requirements.txt       # Python dependencies
-├── README.md             # This file
-│
-├── configs/
-│   └── config.yaml       # Configuration parameters
-│
-├── saved_models/         # Trained model storage
-│
-└── docs/
-├── theory.md         # RL theory explanation
-└── tutorial.md       # Step-by-step tutorial
+## First experiment
 
-## 🚀 Quick Start
+From the repository root in a Python 3.10+ virtual environment, run the scripted gauntlet with one command.
 
-### Option 1: Interactive Menu
-bash
-python main.py
-Then select from the menu:
-1. Train a new agent
-2. Watch a pre-trained agent
-3. Play manually (control Tom yourself)
-4. Exit
+```sh
+python -m pip install -e . && python -m pursuit eval --episodes 5
+```
 
-### Option 2: Command Line Training
-bash
-python train.py --episodes 1000 --render
+This plays A* against six opponents and writes a replay GIF and JSON report under `runs/eval`. To play as Jerry against the same agent, run `python -m pursuit play` and open [the local demo](http://127.0.0.1:8765). Use `--role jerry` to play as Tom. The role argument always selects the computer player. The server binds to loopback, shares one game across tabs and stops with Ctrl+C.
 
-### Option 3: Evaluate Trained Model
-bash
-python main.py --mode evaluate --model saved_models/best_model.pkl
+## Train and inspect a policy
 
-## 🎮 How to Play Manually
+```sh
+python -m pursuit train configs/q.json runs/table
+python -m pursuit eval --checkpoint runs/table --out runs/report --episodes 20 --curve --play
+```
 
-1. Run: `python main.py --mode play`
-2. Use arrow keys to control Tom
-3. Try to catch Jerry in minimum steps!
+Choose a fresh directory for each training run. The Q preset trains on a clear 4×4 grid against Random. Change `algorithm` to `sarsa` for on-policy temporal difference updates. Tables use the entire observation as a key, so larger procedural worlds are better suited to neural policies.
 
-## 📊 Configuration Parameters
+Install the optional deep learning extra for Double Dueling DQN, clipped PPO with generalized advantage estimation, or categorical SAC with twin critics and a fixed entropy coefficient. The presets use CPU. To use an available GPU, set `device` to `cuda` in the training JSON.
 
-Edit `configs/config.yaml`:
+```sh
+python -m pip install -e ".[deep]"
+python -m pursuit train configs/dqn.json runs/dqn
+python -m pursuit train configs/ppo.json runs/league
+tensorboard --logdir runs
+```
 
-yaml
-environment:
-  grid_size: 10          # Size of the game grid
-  max_steps: 100        # Maximum steps per episode
-  
-agent:
-  learning_rate: 0.1    # Alpha (α): How fast the agent learns
-  discount_factor: 0.95 # Gamma (γ): Importance of future rewards
-  epsilon_start: 1.0    # Initial exploration rate
-  epsilon_end: 0.01     # Final exploration rate
-  epsilon_decay: 0.995  # Decay rate for exploration
+To try SAC, use `"algorithm": "sac"` in the DQN preset. Tune `alpha` (entropy weight) and `tau` (target update rate). TensorBoard is opt-in via `tensorboard`. Each run writes `metrics.jsonl` with episode outcomes, returns, lengths and cumulative samples per second. Its root and `step-*` subdirectories hold resolved configs and role weights for inference. Optimizer state and replay memory are not saved.
 
-training:
-  episodes: 1000        # Number of training episodes
-  save_frequency: 100   # Save model every N episodes
+### Curriculum and self-play
 
-## 📈 Understanding the Results
+- Stage `world` overrides the base world. The learner zero-pads observations to the largest channel, height and width across stages. Keep the same action set throughout.
+- Each stage runs for `steps` environment transitions rounded up to a vector step. Set `win_rate` and `window` (default 100 episodes) for early progression. Exploration decays within each stage. `snapshot` and PPO `horizon` count vector steps.
+- Set `opponent` to `random`, `greedy`, `bfs`, `astar`, `threat` or `minimax`. Scripted policies have full map access. Threat-aware A* charges for traps, doors and proximity to the pursuer when escaping. Minimax searches two simultaneous turns with alpha-beta pruning.
+- `self` updates both roles against their latest policies. `pfsp` splits workers by learner role, freezes a historical opponent per episode and samples from the latest `pool` snapshots with weight `0.01 + (1 - smoothed_win_rate)^2`. It requires at least two workers. Self-play logs the configured focal role. PFSP logs each worker's learner.
+- `async` enables Gymnasium subprocess workers. Worker seeds start at `seed + stage_index * workers + worker_index` and subsequent resets advance each worker's generator. Use matching versions, device, config and seed for repeat runs. Timings vary.
 
-### Training Metrics
-- **Episode Reward**: Total reward in one game (higher is better)
-- **Steps to Goal**: Number of moves to catch Jerry (lower is better)
-- **Success Rate**: Percentage of episodes where Tom catches Jerry
+### Evaluation and export
 
-### Visualization
-The training script generates plots showing:
-- Reward over episodes
-- Average steps to goal
-- Exploration rate (epsilon) decay
+```sh
+python -m pursuit eval --checkpoint runs/league --prior runs/league/step-000010000 --episodes 20 --out runs/league-report --curve --target 1100
+python -m pursuit play --checkpoint runs/league-report/policy.pt
+```
 
-## 🔧 Troubleshooting
+Use a prior containing the opposite role with compatible actions and observation dimensions. Neural evaluations write a TorchScript `policy.pt` and adjacent `policy.json`. Keep the pair together and load only trusted files. Python 3.12 is recommended for TorchScript. PyTorch 2.16 on Python 3.14 warns that scripting and loading are unsupported. A compatibility fallback uses the internal JIT imports on versions lacking the public entry points. The module maps a batch of padded channel-first observations to action scores. The browser and evaluator default to greedy actions. Pass `--sample` to either command to sample the focal PPO or SAC policy. This uses a separate seed stream and leaves opponents unchanged. Compare both settings because argmax can turn a stochastic policy into a stationary one.
 
-### Common Issues
+- `results.json` records the common seed range (default start 100000), player win rate, capture and completion rates, cheese fraction, timeout rate, mean length, unique tiles and visitation entropy in bits. A stall means at least eight turns with at least 75% of positions on one tile. Active wins exclude stalls and timeouts.
+- Gauntlet Elo starts each participant at 1000 with K=24 and updates both sides in listed opponent order. Ratings depend on role and schedule. Compare runs with identical settings. The reported gap compares Random win rate on the final stage's first map per worker with evaluation seeds. This small sample is a diagnostic.
+- `--curve` evaluates each snapshot on the final world with the same seeds against Random anchored at 1000. Each point starts at 1000. `elo.png` shows this progression and `samples_to_target` records the first qualifying snapshot. `comparison.png` compares the earliest and final policies. `replay.gif` shows the first Random match.
+- Use **Watch vs** for an automated match against a selected bot. A manual move resumes human control. In the browser toggle trails, the agent's BFS route, values and greedy arrows. Green indicates positive values, red negative, scaled per board. Values use max Q or the actor-critic value estimate. Each cell is probed by placing the agent there with repeated initial frames. These probes can include unreachable states. The human sees the entire board even when the agent has local vision.
 
-**Issue**: Agent doesn't learn / reward stays flat
-- **Solution**: Increase learning rate or check reward function
+## Environment contract
 
-**Issue**: Agent gets stuck in local optimum
-- **Solution**: Increase epsilon (exploration) or restart training
+```python
+from pursuit.env import Pursuit
 
-**Issue**: Training is too slow
-- **Solution**: Reduce grid size or max_steps
+env = Pursuit({"radius": 2, "stack": 3}, opponent=None, render_mode="rgb_array")
+obs, info = env.reset(seed=7)
+obs, reward, terminated, truncated, info = env.step([0, 3])
+frame = env.render()
+env.close()
+```
+
+Omit `opponent=None` for single-agent play against Random. Joint observations and actions follow Tom, Jerry order. Gym returns the focal scalar reward and `info["rewards"]` contains both. Info also includes reason, steps, cheese count, traps and path lengths. Without a reward profile the environment uses sparse outcomes. [Reward settings](configs/rewards.json) add signed Euclidean distance changes, time, idle, immediate backtrack, trap and pickup terms.
+
+- Actions are up, down, left, right, optional diagonals (NW, NE, SW, SE), then optional stay. Diagonals check the destination only. Moves resolve simultaneously. Sharing a destination or swapping cells captures Jerry, taking precedence over cheese and timeout. Timeout is a truncation and ends the training return.
+- Generated walls preserve four-way connectivity. The one-way A→B entrance cannot disconnect the remaining floor. Traps and breakable doors disappear on entry and cost one subsequent turn. `tom_period` slows the pursuer. See [World](pursuit/env.py) for all settings.
+- Each binary frame contains walls, Tom, Jerry, cheese, traps, entrance, exit, doors, Tom immobilized and Jerry immobilized. A radius crops to a centered square with wall padding. Stacked frames run oldest to newest. Joint mode adds a leading role axis.
+
+## Tests and legacy scripts
+
+```sh
+python -m pip install -e ".[test,deep]"
+python -m pytest -q tests
+```
+
+The [original prototype](LEGACY.md), root scripts, `requirements.txt`, YAML and saved models remain separate. Use a separate legacy environment for them. The new observation format is incompatible with legacy Q tables.

@@ -1,0 +1,137 @@
+{
+  "settings": {
+    "command": "eval",
+    "checkpoint": "runs/league/step-000100000",
+    "sample": true,
+    "role": "tom",
+    "bot": "astar",
+    "seed": 100000,
+    "port": 8765,
+    "episodes": 20,
+    "out": "runs/league-sampled",
+    "prior": [
+      "runs/league/step-000040000"
+    ],
+    "target": 1100,
+    "curve": false,
+    "play": false
+  },
+  "results": {
+    "random": {
+      "win": 0.55,
+      "length": 48.85,
+      "capture": 0.55,
+      "completion": 0.05,
+      "cheese": 0.175,
+      "timeout": 0.4,
+      "stall": 0.0,
+      "stall_win": 0.0,
+      "active_win": 0.55,
+      "unique": 11.85,
+      "entropy": 2.9807386736207446
+    },
+    "greedy": {
+      "win": 0.1,
+      "length": 15.05,
+      "capture": 0.1,
+      "completion": 0.8,
+      "cheese": 0.85,
+      "timeout": 0.1,
+      "stall": 0.0,
+      "stall_win": 0.0,
+      "active_win": 0.1,
+      "unique": 6.2,
+      "entropy": 2.157338122150294
+    },
+    "bfs": {
+      "win": 0.1,
+      "length": 8.05,
+      "capture": 0.1,
+      "completion": 0.9,
+      "cheese": 0.925,
+      "timeout": 0.0,
+      "stall": 0.0,
+      "stall_win": 0.0,
+      "active_win": 0.1,
+      "unique": 4.95,
+      "entropy": 1.9419634060216961
+    },
+    "astar": {
+      "win": 0.15,
+      "length": 7.5,
+      "capture": 0.15,
+      "completion": 0.85,
+      "cheese": 0.875,
+      "timeout": 0.0,
+      "stall": 0.0,
+      "stall_win": 0.0,
+      "active_win": 0.15,
+      "unique": 4.7,
+      "entropy": 1.8844959738354714
+    },
+    "threat": {
+      "win": 0.1,
+      "length": 8.3,
+      "capture": 0.1,
+      "completion": 0.9,
+      "cheese": 0.925,
+      "timeout": 0.0,
+      "stall": 0.0,
+      "stall_win": 0.0,
+      "active_win": 0.1,
+      "unique": 5.1,
+      "entropy": 1.9711502846877849
+    },
+    "minimax": {
+      "win": 0.05,
+      "length": 25.3,
+      "capture": 0.05,
+      "completion": 0.75,
+      "cheese": 0.825,
+      "timeout": 0.2,
+      "stall": 0.0,
+      "stall_win": 0.0,
+      "active_win": 0.05,
+      "unique": 8.1,
+      "entropy": 2.42934276763589
+    },
+    "runs/league/step-000040000": {
+      "win": 0.45,
+      "length": 61.55,
+      "capture": 0.45,
+      "completion": 0.0,
+      "cheese": 0.05,
+      "timeout": 0.55,
+      "stall": 0.0,
+      "stall_win": 0.0,
+      "active_win": 0.45,
+      "unique": 13.2,
+      "entropy": 3.200575655080744
+    }
+  },
+  "elo": {
+    "greedy": 1111.1098413372977,
+    "bfs": 1081.2114009963482,
+    "minimax": 1047.0800432565243,
+    "threat": 1043.7938561982844,
+    "astar": 1038.090308845611,
+    "random": 999.1092435590009,
+    "runs/league/step-000040000": 900.3362251558576,
+    "player": 779.2690806510766
+  },
+  "initial_maps": {
+    "win": 0.25,
+    "length": 70.25,
+    "capture": 0.25,
+    "completion": 0.0,
+    "cheese": 0.375,
+    "timeout": 0.75,
+    "stall": 0.0,
+    "stall_win": 0.0,
+    "active_win": 0.25,
+    "unique": 15.0,
+    "entropy": 3.419495770902252,
+    "elo": 976.0281076117169
+  },
+  "gap": -0.30000000000000004
+}

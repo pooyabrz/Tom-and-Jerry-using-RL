@@ -1,0 +1,4 @@
+{
+ "tom": {"capture": 10, "completion": -10, "timeout": -2, "step": -0.01, "distance": 0.08, "backtrack": -0.08, "idle": -0.04, "pickup": -0.5, "trap": -0.2},
+ "jerry": {"capture": -10, "completion": 10, "timeout": 2, "step": -0.01, "distance": 0.08, "backtrack": -0.08, "idle": -0.04, "pickup": 0.5, "trap": -0.2}
+}
