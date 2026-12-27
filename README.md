@@ -2,6 +2,10 @@
 
 A two-player Gymnasium grid benchmark with a turn-based browser lab. Tom (T) tries to intercept Jerry (J). Jerry can win by collecting all the cheese or surviving the clock.
 
+[Open the GitHub Pages demo](https://pooyabrz.github.io/Tom-and-Jerry-using-RL/)
+
+Select **Watch vs** to watch the trained PPO agents or use the arrow keys to take over. The static demo runs both PPO networks and the Q table in your browser, with 100 pre-generated maps per board size. Map IDs match the Python environment seeds. The browser uses its own deterministic sampler, so sampled action sequences can differ from Python.
+
 ![Q-learning replay on a 4 by 4 grid](docs/example/replay.gif)
 
 [Example results](docs/example/results.json) · [Elo curve](docs/example/elo.png) · [Policy comparison](docs/example/comparison.png)
@@ -115,3 +119,10 @@ python -m pytest -q tests
 ```
 
 The [original prototype](LEGACY.md), root scripts, `requirements.txt`, YAML and saved models remain separate. Use a separate legacy environment for them. The new observation format is incompatible with legacy Q tables.
+
+
+## GitHub Pages
+
+The static site lives in `docs/` and uses relative asset URLs. Under **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, then save. Subsequent pushes publish the checked-in files. Only the static site, browser models and example reports are served.
+
+To preview locally, run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and open [localhost](http://127.0.0.1:8000/). After changing the bundled checkpoints, install the deep extra and run `python -m pursuit.export_pages` to refresh `docs/models/`. With Chrome or Chromium installed, `python -m pytest -q tests/test_pages.py` compares the JavaScript policies and gameplay against the Python implementation.
